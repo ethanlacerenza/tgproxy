@@ -1,0 +1,37 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Caddy: automatic TLS and reverse proxy to tgproxy.
+{
+	email {$ACME_EMAIL}
+	servers {
+		protocols h1 h2 h3
+	}
+}
+
+{$TGPROXY_DOMAIN} {
+	encode zstd gzip
+
+	# Optional but recommended: serve the console and admin API only to trusted
+	# networks (office, VPN). Machines keep using /bot<TOKEN>/... from anywhere.
+	# @admin_outside {
+	# 	path /ui* /api/* /docs*
+	# 	not remote_ip 203.0.113.0/24 10.8.0.0/16
+	# }
+	# respond @admin_outside 403
+
+	request_body {
+		max_size 60MB
+	}
+
+	reverse_proxy tgproxy:8080 {
+		# Server-Sent Events for the console and getUpdates long polling
+		flush_interval -1
+	}
+
+	header {
+		-Server
+	}
+
+	# Do NOT enable Caddy's access log without a filter: machine call URLs contain
+	# the bot token (/bot<TOKEN>/method). tgproxy already writes its own access log
+	# with the token masked.
+}

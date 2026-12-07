@@ -1,0 +1,57 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# /etc/systemd/system/tgproxy.service: tgproxy without containers, behind a
+# local reverse proxy (Caddy/nginx) or with native TLS.
+#   sudo useradd --system --home /var/lib/tgproxy --shell /usr/sbin/nologin tgproxy
+#   sudo install -m 0755 tgproxy-linux-amd64 /usr/local/bin/tgproxy
+#   sudo install -d -m 0700 -o tgproxy -g tgproxy /var/lib/tgproxy /etc/tgproxy
+#   sudo -u tgproxy tgproxy keygen | sudo tee /etc/tgproxy/master_key >/dev/null
+#   sudo chown tgproxy:tgproxy /etc/tgproxy/master_key && sudo chmod 400 /etc/tgproxy/master_key
+#   sudo install -m 0600 -o tgproxy .env /etc/tgproxy/tgproxy.env
+#   sudo systemctl daemon-reload && sudo systemctl enable --now tgproxy
+[Unit]
+Description=tgproxy (Telegram Bot API proxy)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=tgproxy
+Group=tgproxy
+EnvironmentFile=/etc/tgproxy/tgproxy.env
+Environment=DATA_DIR=/var/lib/tgproxy MASTER_KEY_FILE=/etc/tgproxy/master_key TGPROXY_ENV=production
+ExecStart=/usr/local/bin/tgproxy -env /dev/null serve
+Restart=on-failure
+RestartSec=3
+UMask=0077
+
+# hardening
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectKernelLogs=yes
+ProtectControlGroups=yes
+ProtectClock=yes
+ProtectHostname=yes
+RestrictNamespaces=yes
+RestrictRealtime=yes
+RestrictSUIDSGID=yes
+LockPersonality=yes
+MemoryDenyWriteExecute=yes
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+SystemCallArchitectures=native
+SystemCallFilter=@system-service
+SystemCallFilter=~@privileged
+SystemCallErrorNumber=EPERM
+CapabilityBoundingSet=
+AmbientCapabilities=
+ReadWritePaths=/var/lib/tgproxy
+ReadOnlyPaths=/etc/tgproxy
+LimitNOFILE=65536
+MemoryMax=512M
+
+[Install]
+WantedBy=multi-user.target

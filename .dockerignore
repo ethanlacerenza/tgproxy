@@ -1,0 +1,13 @@
+.env
+*.env
+!.env.example
+data/
+secrets/
+dist/
+*.tar.gz
+.master.key
+.git
+.github
+deploy
+*.md
+docs/*.md

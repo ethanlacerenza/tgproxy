@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="/ui/favicon.svg" type="image/svg+xml">
+<title>tg//proxy: documentazione</title>
+<link rel="stylesheet" href="../docs.css">
+<link rel="alternate" hreflang="en" href="../en/">
+<script src="../docs.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#content">Vai al contenuto</a>
+<header class="bar">
+  <a class="wordmark" href="/ui/">tg<span>//</span>proxy</a>
+  <span class="doc">documentazione 3.0</span>
+  <nav class="lang" aria-label="Lingua">
+    <a href="../it/" hreflang="it" aria-current="true" data-lang-link="it">Italiano</a>
+    <a href="../en/" hreflang="en" lang="en" data-lang-link="en">English</a>
+  </nav>
+  <a class="console" href="/ui/">Console</a>
+</header>
+
+<div class="wrap">
+<nav class="toc" aria-label="Indice">
+  <p>Guida per chi usa la console</p>
+  <ol>
+    <li><a href="#first-sign-in">Primo accesso</a></li>
+    <li><a href="#everyday-sign-in">Accesso di tutti i giorni</a></li>
+    <li><a href="#sign-in-problems">Problemi di accesso</a></li>
+    <li><a href="#overview">Overview</a></li>
+    <li><a href="#chats">Chat e autorizzazioni</a></li>
+    <li><a href="#log">Log</a></li>
+    <li><a href="#bots">Bots</a></li>
+    <li><a href="#account">Il tuo account</a></li>
+  </ol>
+  <p>Documentazione tecnica</p>
+  <ol>
+    <li><a href="#architecture">Architettura</a></li>
+    <li><a href="#installation">Installazione</a></li>
+    <li><a href="#configuration">Configurazione</a></li>
+    <li><a href="#users">Gestione degli utenti</a></li>
+    <li><a href="#security">Modello di sicurezza</a></li>
+    <li><a href="#api">API</a></li>
+    <li><a href="#logging">Log e monitoraggio</a></li>
+    <li><a href="#backup">Backup, ripristino, chiavi</a></li>
+    <li><a href="#upgrading">Aggiornare dalla 2.x</a></li>
+    <li><a href="#go-live">Piano di messa in produzione</a></li>
+    <li><a href="#troubleshooting">Risoluzione dei problemi</a></li>
+  </ol>
+</nav>
+
+<main id="content">
+<h1>tg//proxy</h1>
+<p class="lede">Un proxy per la Telegram Bot API. Il software delle macchine parla con il proxy invece che con Telegram. Il proxy inoltra le chiamate, riceve i messaggi degli operatori, li fa arrivare alla macchina solo dalle chat autorizzate e registra tutto. Dalla console vedi lo scambio in tempo reale.</p>
+<div class="note"><p>La console è in inglese. In questa guida le etichette di pulsanti e sezioni sono riportate come compaiono sullo schermo.</p></div>
+
+<!-- ======================================================= GUIDA UTENTE -->
+<h2 id="first-sign-in">Primo accesso</h2>
+<p>L'amministratore ti crea un account e ti dà un nome utente e una password. A volte è una password temporanea, da cambiare al primo accesso. Ti serve anche uno smartphone con un'app di autenticazione: Google Authenticator, Microsoft Authenticator, Authy, Aegis, 1Password o un'altra app che supporti i codici "TOTP".</p>
+<ol class="steps">
+  <li>Apri l'indirizzo della console (per esempio <code>https://tgproxy.azienda.it/ui/</code>) e inserisci nome utente e password.</li>
+  <li>Compare un codice QR. Nell'app di autenticazione scegli <b>Aggiungi account</b> e inquadralo. Se non puoi usare la fotocamera, inserisci a mano la chiave mostrata accanto, con il tipo <i>basata sul tempo</i>.</li>
+  <li>L'app mostra un codice di 6 cifre che cambia ogni 30 secondi. Scrivilo nel campo <b>Code shown in the app</b> e scegli <b>Confirm and activate</b>.</li>
+  <li>Ricevi 10 <b>codici di recupero</b>. Salvali subito con <b>Download .txt</b> o <b>Copy</b>, poi conservali in un gestore di password o stampati, lontano dal telefono. Non verranno più mostrati.</li>
+  <li>Se la password era temporanea, scegli la tua nuova password. Servono almeno 12 caratteri. Una frase di 4 o 5 parole (<code>treno merci sotto la pioggia</code>) è più sicura e più facile da ricordare di <code>P@ssw0rd!</code>.</li>
+</ol>
+<div class="warn"><p>Hai 72 ore dalla creazione dell'account per configurare l'app di autenticazione. Dopo, l'account va riattivato da un amministratore.</p></div>
+
+<h2 id="everyday-sign-in">Accesso di tutti i giorni</h2>
+<p>Inserisci nome utente e password, poi il codice di 6 cifre dell'app. Il cerchio accanto al campo indica quanti secondi mancano al cambio del codice: se ne restano pochi, aspetta il codice successivo. Quando scrivi la sesta cifra la verifica parte da sola.</p>
+<p>Senza telefono, scegli <b>I don't have my phone: use a recovery code</b> e inserisci uno dei codici salvati. Ogni codice vale una volta sola. Dopo l'accesso la console ti dice quanti ne restano.</p>
+<p>Dopo l'accesso, la console mostra quando e da quale indirizzo è avvenuto l'accesso precedente. Se nel frattempo qualcuno ha sbagliato la tua password, compare un avviso con il numero di tentativi falliti. Se non sei stato tu, cambia la password e avvisa l'amministratore.</p>
+<p>La sessione si chiude dopo 30 minuti di inattività (un minuto prima compare un avviso con <b>Stay signed in</b>) e comunque dopo 12 ore. Gli amministratori possono cambiare questi valori.</p>
+
+<h2 id="sign-in-problems">Problemi di accesso</h2>
+<div class="tablewrap"><table>
+<thead><tr><th scope="col">Messaggio sullo schermo</th><th scope="col">Cosa fare</th></tr></thead>
+<tbody>
+<tr><td>Wrong username or password</td><td>Controlla il tasto Bloc Maiusc (la console lo segnala). Per motivi di sicurezza il messaggio non dice quale dei due è sbagliato.</td></tr>
+<tr><td>Sign-in is locked after too many failed attempts</td><td>Dopo 5 errori consecutivi l'account si blocca per 15 minuti. Ogni blocco successivo raddoppia la durata, fino a un massimo di 4 ore. La console mostra il conto alla rovescia. Un amministratore può sbloccarti prima.</td></tr>
+<tr><td>Invalid or already used code</td><td>L'ora del telefono deve essere impostata in automatico. Ogni codice si può usare una volta sola: dopo un errore aspetta il codice successivo.</td></tr>
+<tr><td>Too many wrong codes</td><td>Dopo 5 codici sbagliati di fila si riparte dalla password.</td></tr>
+<tr><td>Ho perso il telefono</td><td>Entra con un codice di recupero, poi chiedi all'amministratore di reimpostare l'MFA. Al prossimo accesso configurerai il nuovo telefono.</td></tr>
+<tr><td>Ho perso telefono e codici</td><td>Solo un amministratore può reimpostare l'MFA (<code>tgproxy user reset-mfa</code>).</td></tr>
+<tr><td>Your session has expired</td><td>Accedi di nuovo. Succede dopo un periodo di inattività, dopo un cambio password o se un amministratore ha chiuso le sessioni.</td></tr>
+</tbody></table></div>
+
+<h2 id="overview">Overview</h2>
+<p>Lo schema in alto mostra i tre punti del collegamento: <span class="c-amber">Machine</span> (la macchina), <span class="c-phos">Proxy</span>, <span class="c-cyan">Telegram</span>. Il pallino accanto a ogni nome indica lo stato: verde = attivo, ambra = nessuna chiamata negli ultimi 2 minuti, magenta = errore. I colori sono gli stessi in tutta la console: ambra per ciò che arriva dalla macchina, ciano per ciò che arriva da Telegram, magenta per errori e messaggi bloccati.</p>
+<p>Sotto trovi l'indirizzo da impostare nel software della macchina, le chat autorizzate, il traffico delle ultime 24 ore e gli errori recenti. Scegli una riga per vederne il dettaglio.</p>
+
+<h2 id="chats">Chat e autorizzazioni</h2>
+<p>Una macchina deve ricevere comandi solo dalle persone giuste. Per questo il proxy consegna alla macchina solo i messaggi delle <b>chat autorizzate</b>. Gli altri vengono bloccati e restano visibili nel registro.</p>
+<div class="note"><p>Finché un bot non ha almeno una chat autorizzata, la sua macchina non riceve nessun comando.</p></div>
+<ol class="steps">
+  <li>Chiedi all'operatore di scrivere un messaggio qualsiasi al bot su Telegram. Per un gruppo: aggiungi il bot al gruppo e scrivi lì.</li>
+  <li>Nella sezione <b>Chats</b> compare la chat con il suo <code>chat_id</code>, segnata come <i>blocked</i> (bloccata).</li>
+  <li>Aprila e scegli <b>Authorize</b>. Dalla sezione <b>Bots</b> puoi anche darle un nome (per esempio "Luca turno A").</li>
+</ol>
+<p>Nella conversazione vedi i messaggi in arrivo (a sinistra) e le risposte della macchina (a destra). Per ogni messaggio in arrivo la console indica se è stato consegnato alla macchina e dopo quanto tempo. Dal campo in basso puoi scrivere nella chat come bot. Il messaggio viene registrato con il tuo nome utente.</p>
+
+<h2 id="log">Log</h2>
+<p>Ogni chiamata, messaggio e consegna diventa una riga del registro. Puoi cercare per testo, persona o chat e filtrare per tipo di traffico, metodo e <code>chat_id</code>. Le righe nuove arrivano in tempo reale. Scegli una riga per vedere il JSON completo della richiesta e della risposta.</p>
+<p>Il registro non contiene mai token dei bot né <code>secret_token</code> dei webhook: vengono sostituiti da <code>[REDACTED]</code> prima di essere salvati.</p>
+
+<h2 id="bots">Bots</h2>
+<h3>Aggiungere un bot</h3>
+<p>Su Telegram apri @BotFather, invia <code>/mybots</code>, scegli il bot e poi <b>API Token</b>. Incolla il token nel campo <b>Add a bot</b>. Il proxy lo verifica con Telegram, lo salva cifrato e inizia a ricevere i messaggi del bot.</p>
+<h3>Bot in attesa di approvazione</h3>
+<p>Se un software chiama il proxy con il token di un bot non configurato, la chiamata viene rifiutata e il bot compare in <b>Awaiting approval</b> con l'indirizzo IP da cui ha chiamato. Approvalo solo se riconosci la macchina.</p>
+<h3>Sostituire un token</h3>
+<p>Se rigeneri il token su @BotFather (per esempio perché è stato esposto), usa <b>Replace token</b>: la configurazione e la coda dei messaggi restano. Poi aggiorna il token anche nel software della macchina.</p>
+
+<h2 id="account">Il tuo account</h2>
+<ul>
+  <li><b>Change password</b>: serve la password attuale. Mentre scrivi, la console controlla che la nuova password rispetti le regole. Dopo il cambio tutte le altre tue sessioni vengono chiuse.</li>
+  <li><b>Recovery codes</b>: se ne restano pochi, generane di nuovi inserendo la password e un codice dell'app. Quelli vecchi smettono di funzionare.</li>
+  <li><b>Open sessions</b>: l'elenco dei browser in cui hai una sessione attiva, con indirizzo IP e ultimo utilizzo. Puoi chiuderle una per una o tutte insieme.</li>
+</ul>
+<p>Il link <b>Effects</b> in basso spegne le animazioni e la pioggia di caratteri. Se il sistema operativo chiede di ridurre il movimento, gli effetti sono già spenti.</p>
+
+<!-- ======================================================= TECNICA -->
+<h2 id="architecture">Architettura</h2>
+<pre class="diagram" aria-label="Schema: macchina, proxy, Telegram">
+ ┌────────────┐ HTTPS /bot&lt;TOKEN&gt;/metodo ┌─────────────────────┐  HTTPS  ┌──────────┐
+ │  MACCHINA  │ ───────────────────────▶ │  Caddy (TLS)        │ ──────▶ │ TELEGRAM │
+ │ (software) │ ◀─────────────────────── │   └▶ tgproxy :8080  │ ◀────── │          │
+ └────────────┘  risposta identica +     │      piano dati     │ update  └──────────┘
+                 update via getUpdates   │      piano admin    │
+                                          └──────────┬──────────┘
+                              operatori ─ HTTPS ─▶ /ui  /api  /docs
+</pre>
+<ul>
+  <li><b>Piano dati</b>: <code>/bot&lt;TOKEN&gt;/&lt;metodo&gt;</code>, <code>/file/bot&lt;TOKEN&gt;/…</code>, <code>/tg-webhook/&lt;id&gt;</code>. È compatibile al 100% con la Bot API: per il software cambia solo l'indirizzo.</li>
+  <li><b>Piano admin</b>: <code>/ui/</code> (console), <code>/api/</code> (API della console), <code>/docs/</code>. Con <code>ADMIN_LISTEN_ADDR</code> può stare su un indirizzo separato, per esempio raggiungibile solo in VPN.</li>
+  <li><b>Stato</b>: file JSON in <code>DATA_DIR</code> (<code>users.json</code>, <code>bots.json</code>, <code>sessions.json</code>, <code>chats.json</code>, <code>keyring.json</code>, <code>queue/</code>, <code>log/*.jsonl</code>), scritti in modo atomico con permessi 0600. Non serve un database.</li>
+  <li><b>Un solo eseguibile Go</b> con la console incorporata. Unica dipendenza esterna: <code>golang.org/x/crypto</code> (argon2id), mantenuta dal team di Go.</li>
+</ul>
+
+<h2 id="installation">Installazione</h2>
+<h3>Con Docker e Caddy (consigliata)</h3>
+<p>Requisiti: un server con Docker Compose v2, un nome DNS che punti al server, porte 80 e 443 raggiungibili (servono a Caddy per ottenere il certificato Let's Encrypt).</p>
+<pre><code>git clone &lt;repository&gt; tgproxy &amp;&amp; cd tgproxy
+go mod tidy                      # una volta, genera go.sum (poi mettilo nel repository)
+cp .env.example .env &amp;&amp; chmod 600 .env
+#   imposta TGPROXY_DOMAIN e ACME_EMAIL
+docker compose build
+mkdir -p secrets
+docker run --rm tgproxy:3.0.0 keygen &gt; secrets/master_key
+sudo chown 65532:65532 secrets/master_key &amp;&amp; sudo chmod 400 secrets/master_key
+docker compose up -d
+docker compose exec tgproxy tgproxy user add mario --generate</code></pre>
+<p>Il comando <code>user add --generate</code> stampa una password temporanea: consegnala su un canale sicuro. Al primo accesso l'utente configura l'MFA e sceglie la propria password.</p>
+<div class="warn"><p>Conserva una copia della chiave master (<code>secrets/master_key</code>) in un posto sicuro e separato dai backup, per esempio in un gestore di password aziendale. Senza la chiave i token dei bot e i segreti MFA salvati non si possono più decifrare.</p></div>
+<h3>Senza container (systemd)</h3>
+<p>Il file <code>deploy/tgproxy.service</code> contiene un'unità systemd con le opzioni di isolamento già attive e, in testa, i comandi di installazione. Metti davanti un reverse proxy con TLS (Caddy, nginx) e imposta <code>TRUSTED_PROXIES=127.0.0.1/32</code>, oppure usa il TLS nativo con <code>TLS_CERT_FILE</code> e <code>TLS_KEY_FILE</code>.</p>
+<h3>Compilare</h3>
+<p><code>./build.sh</code> esegue vet e test, poi compila per Linux (amd64, arm64, armv7), Windows e macOS in <code>dist/</code> e scrive <code>SHA256SUMS</code>. Serve Go 1.24 o successivo; è consigliata l'ultima versione supportata, che usa anche il Dockerfile.</p>
+
+<h2 id="configuration">Configurazione</h2>
+<p>Tutta la configurazione arriva da variabili d'ambiente o dal file <code>.env</code> (che non sovrascrive le variabili già impostate). Al primo errore l'avvio si ferma e mostra l'elenco completo dei problemi.</p>
+<div class="tablewrap"><table>
+<thead><tr><th scope="col">Variabile</th><th scope="col">Predefinito</th><th scope="col">Significato</th></tr></thead>
+<tbody>
+<tr><td><code>TGPROXY_ENV</code></td><td><code>production</code></td><td>In produzione l'avvio fallisce senza chiave master, senza HTTPS o con <code>AUTO_REGISTER=true</code>. <code>development</code> disattiva questi controlli.</td></tr>
+<tr><td><code>MASTER_KEY_FILE</code> / <code>MASTER_KEY</code></td><td>nessuno</td><td>Chiave di 32 byte in base64 (<code>tgproxy keygen</code>). Preferisci il file (Docker secret).</td></tr>
+<tr><td><code>LISTEN_ADDR</code></td><td><code>:8080</code></td><td>Indirizzo del piano dati (e della console se <code>ADMIN_LISTEN_ADDR</code> è vuoto).</td></tr>
+<tr><td><code>ADMIN_LISTEN_ADDR</code></td><td>vuoto</td><td>Indirizzo separato per console, API admin e documentazione.</td></tr>
+<tr><td><code>TLS_CERT_FILE</code>, <code>TLS_KEY_FILE</code></td><td>vuoti</td><td>TLS nativo (TLS 1.2 minimo).</td></tr>
+<tr><td><code>TRUSTED_PROXIES</code></td><td>vuoto</td><td>CIDR dei reverse proxy fidati. Solo da questi si leggono <code>X-Forwarded-For</code> (da destra) e <code>X-Forwarded-Proto</code>.</td></tr>
+<tr><td><code>PUBLIC_ORIGIN</code></td><td>vuoto</td><td>Origine pubblica della console (es. <code>https://tgproxy.example.com</code>), usata per il controllo di <code>Origin</code>.</td></tr>
+<tr><td><code>ALLOW_INSECURE_HTTP</code></td><td><code>false</code></td><td>Consente HTTP in chiaro in produzione. Solo per reti isolate.</td></tr>
+<tr><td><code>SESSION_IDLE_MINUTES</code></td><td><code>30</code></td><td>Chiusura della sessione per inattività.</td></tr>
+<tr><td><code>SESSION_MAX_HOURS</code></td><td><code>12</code></td><td>Durata massima di una sessione.</td></tr>
+<tr><td><code>LOGIN_MAX_FAILURES</code></td><td><code>5</code></td><td>Errori consecutivi (password o codice) prima del blocco.</td></tr>
+<tr><td><code>LOCKOUT_MINUTES</code> / <code>LOCKOUT_MAX_MINUTES</code></td><td><code>15</code> / <code>240</code></td><td>Durata del primo blocco e massimo dopo i raddoppi.</td></tr>
+<tr><td><code>ENROLL_WINDOW_HOURS</code></td><td><code>72</code></td><td>Tempo per configurare l'MFA dopo la creazione o il reset.</td></tr>
+<tr><td><code>MFA_ISSUER</code></td><td><code>tgproxy</code></td><td>Nome mostrato nell'app di autenticazione.</td></tr>
+<tr><td><code>CHAT_FILTER_DEFAULT</code></td><td><code>closed</code></td><td><code>closed</code>: senza chat autorizzate non passa niente. <code>open</code>: comportamento della 2.x.</td></tr>
+<tr><td><code>WEBHOOK_ALLOW_PRIVATE</code></td><td><code>false</code></td><td>Consente webhook del software verso reti private (10/8, 172.16/12, 192.168/16, 100.64/10, fc00::/7).</td></tr>
+<tr><td><code>WEBHOOK_ALLOWED_HOSTS</code></td><td>vuoto</td><td>Se impostato, i webhook possono puntare solo a questi host.</td></tr>
+<tr><td><code>RATE_PROXY_RPS</code> / <code>_BURST</code></td><td><code>50</code> / <code>100</code></td><td>Richieste al secondo per IP sul piano dati.</td></tr>
+<tr><td><code>RATE_BOT_RPS</code> / <code>_BURST</code></td><td><code>40</code> / <code>80</code></td><td>Richieste al secondo per bot.</td></tr>
+<tr><td><code>RATE_ADMIN_RPS</code> / <code>_BURST</code></td><td><code>20</code> / <code>60</code></td><td>Richieste al secondo per IP sulle API della console.</td></tr>
+<tr><td><code>RATE_AUTH_PER_MINUTE</code> / <code>_BURST</code></td><td><code>10</code> / <code>10</code></td><td>Tentativi di accesso al minuto per IP.</td></tr>
+<tr><td><code>MAX_BODY_MB</code> / <code>MAX_INFLIGHT_BODY_MB</code></td><td><code>50</code> / <code>256</code></td><td>Dimensione massima di una richiesta e memoria totale per i corpi in arrivo.</td></tr>
+<tr><td><code>LOG_STORE_BODIES</code></td><td><code>true</code></td><td><code>false</code> salva nel registro solo il riassunto, senza il contenuto dei messaggi.</td></tr>
+<tr><td><code>LOG_RETENTION_DAYS</code></td><td><code>30</code></td><td>Giorni di registro conservati su disco.</td></tr>
+<tr><td><code>LOG_LEVEL</code> / <code>LOG_FORMAT</code></td><td><code>info</code> / <code>json</code></td><td>Log di servizio su stdout (<code>json</code> o <code>text</code>).</td></tr>
+<tr><td><code>UPDATE_MODE</code>, <code>PUBLIC_URL</code></td><td><code>polling</code></td><td>Come il proxy riceve gli update da Telegram (<code>webhook</code> richiede <code>PUBLIC_URL</code> in HTTPS).</td></tr>
+<tr><td><code>AUTO_RECEIVE</code>, <code>AUTO_REGISTER</code>, <code>ALLOWED_BOT_IDS</code>, <code>ALLOWED_CHAT_IDS</code>, <code>BOT_TOKENS</code></td><td></td><td>Come nella 2.x. <code>AUTO_REGISTER=true</code> non è ammesso in produzione.</td></tr>
+</tbody></table></div>
+<p><code>ADMIN_KEY</code> e <code>TRUST_PROXY_HEADERS</code> della 2.x non sono più usate. All'avvio compare un avviso finché restano nel file.</p>
+
+<h2 id="users">Gestione degli utenti</h2>
+<p>Gli utenti si gestiscono da riga di comando sul server, anche a servizio acceso: i comandi e il servizio si coordinano con un lock sul file degli utenti. Con Docker anteponi <code>docker compose exec tgproxy</code>.</p>
+<div class="tablewrap"><table>
+<thead><tr><th scope="col">Comando</th><th scope="col">Effetto</th></tr></thead>
+<tbody>
+<tr><td><code>tgproxy user add &lt;nome&gt; --generate</code></td><td>Crea l'utente con una password temporanea da cambiare al primo accesso. Senza <code>--generate</code> chiede la password senza mostrarla; <code>--password-stdin</code> la legge da uno script.</td></tr>
+<tr><td><code>tgproxy user passwd &lt;nome&gt;</code></td><td>Imposta una nuova password e invalida le sessioni aperte.</td></tr>
+<tr><td><code>tgproxy user reset-mfa &lt;nome&gt;</code></td><td>Azzera app di autenticazione e codici di recupero. Invalida le sessioni e apre una nuova finestra di configurazione.</td></tr>
+<tr><td><code>tgproxy user unlock &lt;nome&gt;</code></td><td>Toglie il blocco dopo troppi tentativi.</td></tr>
+<tr><td><code>tgproxy user disable|enable &lt;nome&gt;</code></td><td>Disattiva o riattiva l'account. La disattivazione chiude subito le sessioni.</td></tr>
+<tr><td><code>tgproxy user del &lt;nome&gt;</code></td><td>Elimina l'account.</td></tr>
+<tr><td><code>tgproxy user list</code></td><td>Elenco con stato, MFA, codici di recupero rimasti, ultimo accesso.</td></tr>
+</tbody></table></div>
+<p>Nomi utente: da 3 a 32 caratteri tra lettere minuscole, cifre, <code>.</code>, <code>_</code> e <code>-</code>. Tutti gli utenti hanno gli stessi permessi.</p>
+
+<h2 id="security">Modello di sicurezza</h2>
+<h3>Cosa protegge e da chi</h3>
+<ul>
+  <li><b>Token dei bot</b>: chi li ha controlla i bot e quindi può mandare comandi alle macchine. Sono cifrati su disco, non compaiono mai in log, registro, API o risposte di errore, viaggiano solo su TLS.</li>
+  <li><b>Accesso alla console</b>: da qui si autorizzano le chat che comandano le macchine. Servono password e secondo fattore, con blocco dei tentativi.</li>
+  <li><b>Le macchine</b>: ricevono comandi solo dalle chat autorizzate (filtro chiuso di default).</li>
+  <li><b>La rete interna</b>: il proxy non fa richieste per conto del software verso indirizzi interni (SSRF).</li>
+</ul>
+<h3>Autenticazione</h3>
+<ul>
+  <li>Password con <b>argon2id</b> (64 MiB, 3 iterazioni, parallelismo 2, sale casuale di 16 byte). Al massimo 4 hash in parallelo per non esaurire la memoria. I parametri sono salvati in ogni hash: se aumentano, gli hash vengono rigenerati al login successivo.</li>
+  <li>Policy (NIST SP 800-63B): da 12 a 128 caratteri; la scelta al loro interno spetta a ogni utente. Nessun obbligo di simboli.</li>
+  <li><b>TOTP</b> (RFC 6238, SHA-1, 6 cifre, 30 s, tolleranza di ±1 passo) obbligatorio per tutti. Segreto a 160 bit cifrato su disco, codice non riutilizzabile, QR generato sul server senza servizi esterni.</li>
+  <li><b>10 codici di recupero</b> monouso, da circa 50 bit l'uno, salvati come HMAC-SHA256 con una chiave interna cifrata dalla chiave master: rubare <code>users.json</code> non basta a provarli offline.</li>
+  <li><b>Blocco</b>: dopo 5 errori consecutivi, 15 minuti che raddoppiano fino a 4 ore. Vale anche per i nomi utente inesistenti, con lo stesso messaggio e gli stessi tempi, così non si scopre quali account esistono. In più c'è un limite di 10 tentativi al minuto per IP.</li>
+</ul>
+<h3>Sessioni</h3>
+<ul>
+  <li>Identificativo casuale di 256 bit in un cookie <code>__Host-tgp_sid</code>: <code>HttpOnly</code>, <code>Secure</code>, <code>SameSite=Strict</code>, <code>Path=/</code>. Sul server ne resta solo lo SHA-256.</li>
+  <li>Identificativo nuovo a ogni passaggio di fase (password → MFA → completa) e dopo il cambio password, contro la session fixation.</li>
+  <li>Scadenza per inattività (calcolata sulle azioni dell'utente, non sugli aggiornamenti automatici) e assoluta. Il logout invalida la sessione sul server.</li>
+  <li>Le richieste che modificano dati richiedono il token CSRF della sessione nell'header <code>X-CSRF-Token</code> e un'origine coerente (<code>Origin</code>, <code>Sec-Fetch-Site</code>).</li>
+</ul>
+<h3>Cifratura a riposo</h3>
+<p>Token dei bot, secret dei webhook e segreti TOTP sono cifrati con <b>AES-256-GCM</b> con una chiave derivata (HKDF-SHA256) dalla chiave master. Ogni valore è legato al proprio campo (dati aggiuntivi autenticati): un valore copiato in un altro campo non si decifra. La chiave master non sta nella cartella dei dati. Log, registro e coda non sono cifrati dall'applicazione: usa un disco cifrato (LUKS o la cifratura del cloud provider) e, se il contenuto dei messaggi è sensibile, <code>LOG_STORE_BODIES=false</code>.</p>
+<h3>Superficie del proxy</h3>
+<ul>
+  <li>Validazione stretta di token, metodo e percorso dei file. Le richieste con token non configurati non vengono mai inoltrate, file compresi.</li>
+  <li>Limiti per IP e per bot. Ban temporaneo (15 minuti) per gli IP che provano più di 30 token non validi in 10 minuti. Memoria massima per i corpi in arrivo, scadenze di lettura contro le connessioni lente.</li>
+  <li>Webhook del software: loopback, link-local (metadati cloud), indirizzi riservati e multicast sono sempre bloccati. Le reti private sono bloccate salvo <code>WEBHOOK_ALLOW_PRIVATE</code>. Il controllo avviene sull'IP effettivo alla connessione, quindi un DNS che cambia risposta non lo aggira. Nessun redirect seguito.</li>
+  <li>Header su ogni risposta: <code>Content-Security-Policy</code> senza <code>unsafe-inline</code> sulla console, <code>Strict-Transport-Security</code> con HTTPS, <code>X-Content-Type-Options</code>, <code>X-Frame-Options</code>, <code>Referrer-Policy: no-referrer</code>, <code>Permissions-Policy</code>, COOP/CORP. Le API rispondono con <code>Cache-Control: no-store</code>.</li>
+  <li>Errori interni: al client arriva solo un messaggio generico con un codice di richiesta; i dettagli restano nei log del server.</li>
+</ul>
+<p>La checklist OWASP ASVS completa, voce per voce, è in <code>docs/ASVS-CHECKLIST.md</code> nel repository (in inglese).</p>
+
+<h2 id="api">API</h2>
+<h3>Piano dati (compatibile con Telegram)</h3>
+<p>Il software usa la Bot API come al solito, cambiando solo l'indirizzo: <code>https://tgproxy.example.com/bot&lt;TOKEN&gt;/sendMessage</code>. Sono supportati JSON, form, query string e upload multipart. Con <code>AUTO_RECEIVE=true</code> il proxy gestisce da sé <code>getUpdates</code>, <code>setWebhook</code>, <code>deleteWebhook</code> e <code>getWebhookInfo</code>, con le stesse risposte di Telegram. Le differenze:</p>
+<ul>
+  <li>Bot non configurato: <code>403 Forbidden: bot not configured on this proxy</code>.</li>
+  <li>Limite superato: <code>429</code> con <code>parameters.retry_after</code> e header <code>Retry-After</code>, come Telegram.</li>
+  <li><code>setWebhook</code> verso un indirizzo bloccato: <code>400 Bad Request: bad webhook: …</code>.</li>
+  <li>Al massimo 4 <code>getUpdates</code> contemporanee per bot.</li>
+</ul>
+<h3>API della console</h3>
+<p>Riservate alla console: cookie di sessione, header <code>X-CSRF-Token</code> per POST/PUT/DELETE, JSON. Gli errori hanno la forma <code>{"error": "...", "code": "..."}</code>.</p>
+<div class="tablewrap"><table>
+<thead><tr><th scope="col">Endpoint</th><th scope="col">Uso</th></tr></thead>
+<tbody>
+<tr><td><code>GET /api/auth/session</code></td><td>Stato della sessione e token CSRF</td></tr>
+<tr><td><code>POST /api/auth/login</code></td><td>Nome utente e password → fase <code>mfa</code> o <code>enroll</code></td></tr>
+<tr><td><code>POST /api/auth/mfa</code></td><td><code>code</code> o <code>recovery_code</code></td></tr>
+<tr><td><code>GET /api/auth/mfa/setup</code>, <code>POST /api/auth/mfa/enroll</code></td><td>Configurazione dell'app di autenticazione</td></tr>
+<tr><td><code>POST /api/auth/logout</code></td><td>Chiude la sessione</td></tr>
+<tr><td><code>/api/account…</code></td><td>Dati dell'account, password, codici di recupero, sessioni</td></tr>
+<tr><td><code>/api/bots…</code>, <code>/api/pending-bots…</code>, <code>/api/calls/{id}</code></td><td>Gestione dei bot, chat, registro</td></tr>
+<tr><td><code>GET /api/stream</code></td><td>Eventi in tempo reale (Server-Sent Events)</td></tr>
+<tr><td><code>GET /healthz</code></td><td>Stato del servizio, senza dettagli</td></tr>
+</tbody></table></div>
+
+<h2 id="logging">Log e monitoraggio</h2>
+<p>Il servizio scrive su stdout log strutturati JSON (<code>log/slog</code>). Ogni richiesta ha un <code>request_id</code>, restituito anche nell'header <code>X-Request-Id</code>. I token dei bot e le credenziali negli URL vengono oscurati automaticamente in qualunque messaggio.</p>
+<p>Gli eventi di sicurezza hanno <code>"category":"security"</code> e un campo <code>event</code>: <code>login_failed</code>, <code>account_locked</code>, <code>login_success</code>, <code>mfa_enrolled</code>, <code>recovery_code_used</code>, <code>password_changed</code>, <code>session_revoked</code>, <code>csrf_token_invalid</code>, <code>csrf_origin_mismatch</code>, <code>auth_rate_limited</code>, <code>proxy_ip_banned</code>, <code>unknown_bot</code>, <code>webhook_rejected</code>, <code>telegram_webhook_bad_secret</code>, <code>bot_added</code>, <code>bot_removed</code>, <code>bot_token_replaced</code>, <code>bot_approved</code>, <code>chat_permission_changed</code>, <code>console_send_message</code>, <code>cli_user_*</code>.</p>
+<p>Allarmi consigliati: più di 10 <code>login_failed</code> in 5 minuti, qualunque <code>account_locked</code>, <code>proxy_ip_banned</code>, <code>telegram_webhook_bad_secret</code>, <code>recovery_code_used</code>, healthcheck fallito.</p>
+
+<h2 id="backup">Backup, ripristino, chiavi</h2>
+<pre><code>tgproxy backup --out /backup/tgproxy-$(date +%F).tar.gz            # anche a servizio acceso
+tgproxy backup --out /backup/tgproxy.tar.gz --with-logs            # include il registro
+tgproxy restore --in /backup/tgproxy-2026-12-04.tar.gz [--force]  # a servizio fermo</code></pre>
+<ul>
+  <li>Il backup contiene utenti, bot, chat, coda, keyring e un manifest con lo SHA-256 di ogni file. I segreti restano cifrati: per ripristinare serve la stessa chiave master.</li>
+  <li>Il ripristino accetta solo i file attesi (niente percorsi assoluti, <code>..</code> o link), controlla il manifest e verifica che la chiave master configurata apra i dati prima di scrivere qualcosa. Le sessioni non vengono ripristinate.</li>
+  <li>Con Docker: <code>docker compose exec tgproxy tgproxy backup --out /data/backup.tar.gz</code> e poi <code>docker compose cp tgproxy:/data/backup.tar.gz .</code>. Pianifica il backup ogni giorno e prova il ripristino almeno una volta al trimestre.</li>
+</ul>
+<h3>Rotazione della chiave master</h3>
+<pre><code>tgproxy keygen &gt; nuova_chiave &amp;&amp; chmod 400 nuova_chiave
+# ferma il servizio
+tgproxy rotate-key --new-key-file nuova_chiave
+# aggiorna MASTER_KEY_FILE con la nuova chiave e riavvia</code></pre>
+<p>Prima di cambiare qualcosa, il comando crea un backup in <code>DATA_DIR/pre-rotate-*.tar.gz</code>, apribile con la chiave vecchia. I codici di recupero restano validi. I backup vecchi si aprono solo con la chiave vecchia.</p>
+
+<h2 id="upgrading">Aggiornare dalla 2.x</h2>
+<ol class="steps">
+  <li><b>Revoca i token</b> che sono stati in chiaro su disco o in archivi condivisi (@BotFather → <i>Revoke current token</i>) e aggiorna il software delle macchine.</li>
+  <li>Fai una copia della cartella <code>data/</code> della 2.x e conservala in un posto sicuro (contiene token in chiaro): eliminala quando la migrazione è confermata.</li>
+  <li>Genera la chiave master e configura HTTPS (Caddy o TLS nativo).</li>
+  <li>Avvia la 3.0 sulla stessa cartella dei dati. I token in chiaro vengono cifrati automaticamente al primo avvio (evento <code>bot_tokens_migrated</code>).</li>
+  <li>Crea gli utenti con <code>tgproxy user add</code> e rimuovi <code>ADMIN_KEY</code> dal file <code>.env</code>.</li>
+  <li>Controlla che ogni bot abbia almeno una chat autorizzata: con il filtro chiuso di default, un bot senza chat autorizzate non consegna più comandi.</li>
+  <li>Aggiorna l'indirizzo nel software delle macchine da <code>http://ip:8080</code> a <code>https://dominio</code>. Se usano un webhook verso la LAN, imposta <code>WEBHOOK_ALLOW_PRIVATE=true</code>.</li>
+</ol>
+<p>Cosa cambia per chi integrava le API: l'header <code>X-Admin-Key</code> non esiste più. Il formato del token deve essere quello reale di Telegram.</p>
+
+<h2 id="go-live">Piano di messa in produzione</h2>
+<ol class="steps">
+  <li><b>Preparazione</b>: server aggiornato con firewall (solo 22 da rete amministrativa, 80 e 443), DNS, Docker. Chiave master generata e salvata in due posti sicuri.</li>
+  <li><b>Staging</b>: stessa configurazione con un bot di prova. Verifica accesso, MFA, aggiunta del bot, chat autorizzate, inoltro dal software, backup e ripristino.</li>
+  <li><b>Controlli di sicurezza</b>: test SSL (grado A), header (<code>curl -I https://dominio/ui/</code>), scansione con OWASP ZAP sulla console, nessun token nei log (<code>docker compose logs | grep -E '[0-9]+:[A-Za-z0-9_-]{30,}'</code> non deve trovare niente).</li>
+  <li><b>Messa in produzione</b>: in una finestra concordata, aggiorna l'indirizzo nel software di una macchina pilota, controlla per 24 ore, poi estendi alle altre.</li>
+  <li><b>Esercizio</b>: backup giornaliero fuori dal server, allarmi sugli eventi di sicurezza, aggiornamento mensile dell'immagine, revisione trimestrale di utenti e sessioni, prova di ripristino trimestrale.</li>
+  <li><b>Ritorno indietro</b>: tieni la 2.x pronta ma ferma, insieme alla copia dei dati. Per tornare indietro rimetti l'indirizzo precedente nel software delle macchine. Ricorda che i token vanno comunque ruotati.</li>
+</ol>
+
+<h2 id="troubleshooting">Risoluzione dei problemi</h2>
+<div class="tablewrap"><table>
+<thead><tr><th scope="col">Sintomo</th><th scope="col">Causa e soluzione</th></tr></thead>
+<tbody>
+<tr><td>L'avvio fallisce con "production requires HTTPS"</td><td>Imposta <code>TRUSTED_PROXIES</code> (dietro Caddy/nginx) o <code>TLS_CERT_FILE</code>/<code>TLS_KEY_FILE</code>.</td></tr>
+<tr><td>"cannot decrypt: different master key"</td><td>La chiave configurata non è quella usata per creare i dati. Ripristina la chiave giusta.</td></tr>
+<tr><td>"another instance is already using"</td><td>Due processi sulla stessa cartella dei dati: fermane uno.</td></tr>
+<tr><td>"MASTER_KEY_FILE: cannot read the file" (Docker)</td><td>Il file del secret deve appartenere all'utente 65532: <code>chown 65532:65532</code>.</td></tr>
+<tr><td>La macchina non riceve comandi</td><td>Nessuna chat autorizzata per quel bot (vedi <a href="#chats">Chat e autorizzazioni</a>), oppure il software usa ancora l'indirizzo vecchio.</td></tr>
+<tr><td>La console resta su "reconnecting…"</td><td>Il reverse proxy deve lasciar passare gli stream: con Caddy c'è già <code>flush_interval -1</code>; con nginx serve <code>proxy_buffering off</code>.</td></tr>
+<tr><td>Webhook del software "destination not allowed"</td><td>L'URL punta a una rete privata o al loopback: <code>WEBHOOK_ALLOW_PRIVATE=true</code> se è voluto.</td></tr>
+<tr><td>429 dal proxy</td><td>Limite di richieste superato: rispetta <code>retry_after</code> o alza <code>RATE_PROXY_RPS</code>/<code>RATE_BOT_RPS</code>.</td></tr>
+</tbody></table></div>
+
+<footer>tg//proxy 3.0.0. Questa documentazione esiste anche <a href="../en/" hreflang="en" lang="en" data-lang-link="en">in inglese</a>.</footer>
+</main>
+</div>
+</body>
+</html>

@@ -1,0 +1,74 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# tgproxy behind Caddy: automatic HTTPS certificates (Let's Encrypt), with
+# tgproxy never exposed directly. Before the first start:
+#   1. cp .env.example .env, then set TGPROXY_DOMAIN and ACME_EMAIL
+#   2. docker compose build
+#   3. mkdir -p secrets && docker run --rm tgproxy:3.0.0 keygen > secrets/master_key
+#      sudo chown 65532:65532 secrets/master_key && sudo chmod 400 secrets/master_key
+#   4. docker compose up -d && docker compose exec tgproxy tgproxy user add <name> --generate
+name: tgproxy
+
+services:
+  tgproxy:
+    build: .
+    image: tgproxy:3.0.0
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      TGPROXY_ENV: production
+      DATA_DIR: /data
+      LISTEN_ADDR: ":8080"
+      MASTER_KEY_FILE: /run/secrets/tgproxy_master_key
+      # only Caddy, on the internal network, may report the real client IP
+      TRUSTED_PROXIES: 172.30.80.0/24
+      PUBLIC_ORIGIN: https://${TGPROXY_DOMAIN:?set TGPROXY_DOMAIN in .env}
+    secrets: [tgproxy_master_key]
+    volumes:
+      - tgproxy-data:/data
+    networks: [internal]
+    expose: ["8080"]
+    read_only: true
+    tmpfs: [/tmp]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 512m
+    pids_limit: 256
+    logging:
+      driver: json-file
+      options: {max-size: "20m", max-file: "5"}
+
+  caddy:
+    image: caddy:2
+    restart: unless-stopped
+    depends_on: [tgproxy]
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    environment:
+      TGPROXY_DOMAIN: ${TGPROXY_DOMAIN}
+      ACME_EMAIL: ${ACME_EMAIL:-}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+    networks: [internal]
+    cap_drop: [ALL]
+    cap_add: [NET_BIND_SERVICE]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 256m
+
+secrets:
+  tgproxy_master_key:
+    file: ./secrets/master_key
+
+volumes:
+  tgproxy-data:
+  caddy-data:
+  caddy-config:
+
+networks:
+  internal:
+    ipam:
+      config:
+        - subnet: 172.30.80.0/24

@@ -1,0 +1,13 @@
+# Monthly update PRs for Go modules, the Docker base images and the CI actions.
+# CI runs on each PR: merge it when it is green.
+version: 2
+updates:
+  - package-ecosystem: gomod
+    directory: /
+    schedule: { interval: monthly }
+  - package-ecosystem: docker
+    directory: /
+    schedule: { interval: monthly }
+  - package-ecosystem: github-actions
+    directory: /
+    schedule: { interval: monthly }

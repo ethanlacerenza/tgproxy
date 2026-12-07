@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta name="referrer" content="no-referrer">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="app.css">
+<title>tg//proxy</title>
+<script src="app.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#view">Skip to content</a>
+<canvas id="rain-full" aria-hidden="true" hidden></canvas>
+
+<!-- ============================================================ sign-in -->
+<div id="auth" hidden>
+  <main class="auth-box" aria-labelledby="ltitle">
+    <header class="auth-head">
+      <h1 id="ltitle" class="wordmark">tg<span>//</span>proxy</h1>
+      <p class="auth-sub">Console for the link between your machines and Telegram</p>
+    </header>
+
+    <ol class="handshake" id="steps" aria-label="Sign-in steps">
+      <li data-step="login"><b>1</b><span>Identity</span></li>
+      <li data-step="mfa"><b>2</b><span>Second factor</span></li>
+      <li data-step="done"><b>3</b><span>Console</span></li>
+    </ol>
+
+    <div class="auth-alert" id="aalert" role="alert" hidden></div>
+
+    <!-- step 1: username and password -->
+    <form class="pane" id="pLogin" novalidate hidden>
+      <div class="field">
+        <label for="luser">Username</label>
+        <input id="luser" name="username" autocomplete="username" autocapitalize="none" spellcheck="false" required maxlength="64">
+      </div>
+      <div class="field">
+        <label for="lpass">Password</label>
+        <div class="pw">
+          <input id="lpass" name="password" type="password" autocomplete="current-password" required maxlength="1024" aria-describedby="lcaps">
+          <button type="button" class="pw-toggle" data-toggle-pw="lpass" aria-label="Show password" aria-pressed="false">show</button>
+        </div>
+        <p class="field-note warn" id="lcaps" hidden>Caps Lock is on.</p>
+      </div>
+      <button class="btn block" id="lbtn" type="submit">Sign in</button>
+    </form>
+
+    <!-- step 2: TOTP code or recovery code -->
+    <form class="pane" id="pMfa" novalidate hidden>
+      <p class="lead">Open the authenticator app on your phone and enter the 6-digit code for <b id="mUser"></b>.</p>
+      <div class="field" id="mCodeField">
+        <label for="mcode">Authenticator code</label>
+        <div class="otp-row">
+          <input id="mcode" class="otp" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="7" required aria-describedby="mtimer">
+          <div class="ring" aria-hidden="true"><svg viewBox="0 0 36 36"><circle class="ring-bg" cx="18" cy="18" r="15.5"/><circle class="ring-fg" id="mring" cx="18" cy="18" r="15.5"/></svg><span id="msecs"></span></div>
+        </div>
+        <p class="field-note" id="mtimer">The code changes every 30 seconds.</p>
+      </div>
+      <div class="field" id="mRecField" hidden>
+        <label for="mrec">Recovery code</label>
+        <input id="mrec" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="16" placeholder="XXXXX-XXXXX">
+        <p class="field-note">Each recovery code works only once.</p>
+      </div>
+      <button class="btn block" id="mbtn" type="submit">Verify</button>
+      <div class="pane-links">
+        <button type="button" class="linkbtn" id="mSwitch">I don't have my phone: use a recovery code</button>
+        <button type="button" class="linkbtn" data-restart>Start over</button>
+      </div>
+    </form>
+
+    <!-- step 2 (first sign-in): authenticator setup -->
+    <form class="pane" id="pEnroll" novalidate hidden>
+      <p class="lead">First sign-in: link an authenticator app (Google Authenticator, Microsoft Authenticator, Authy, Aegis, 1Password…). You will need it every time you sign in.</p>
+      <div class="enroll">
+        <figure class="qr"><img id="eqr" alt="QR code to scan with your authenticator app" width="200" height="200"></figure>
+        <div class="enroll-side">
+          <p class="small">Scan the code with the app. If you can't, enter this key by hand (type: time-based):</p>
+          <code class="secret" id="esecret"></code>
+          <button type="button" class="btn ghost sm" id="ecopy">Copy key</button>
+        </div>
+      </div>
+      <div class="field">
+        <label for="ecode">Code shown in the app</label>
+        <input id="ecode" class="otp" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="7" required>
+      </div>
+      <button class="btn block" id="ebtn" type="submit">Confirm and activate</button>
+      <div class="pane-links"><button type="button" class="linkbtn" data-restart>Start over</button></div>
+    </form>
+
+    <!-- freshly generated recovery codes -->
+    <section class="pane" id="pCodes" hidden aria-labelledby="ctitle">
+      <h2 id="ctitle" class="pane-title">Save your recovery codes</h2>
+      <p class="lead">If you lose your phone, each of these codes lets you sign in once. They won't be shown again.</p>
+      <ol class="codes" id="clist"></ol>
+      <div class="row">
+        <button type="button" class="btn ghost sm" id="ccopy">Copy</button>
+        <button type="button" class="btn ghost sm" id="cdl">Download .txt</button>
+      </div>
+      <label class="check"><input type="checkbox" id="cok"> I saved them somewhere safe, away from my phone</label>
+      <button class="btn block" id="cbtn" type="button" disabled>Continue</button>
+    </section>
+
+    <!-- mandatory password change -->
+    <form class="pane" id="pChange" novalidate hidden>
+      <h2 class="pane-title">Choose a new password</h2>
+      <p class="lead">Your administrator gave you a temporary password. Replace it before you continue.</p>
+      <div data-pwform="force"></div>
+    </form>
+
+    <section class="pane" id="pSetup" hidden>
+      <h2 class="pane-title">No users yet</h2>
+      <p class="lead">Create the first administrator on the server that runs the proxy:</p>
+      <pre class="cmd">tgproxy user add &lt;name&gt;</pre>
+      <p class="small">With Docker: <code>docker compose exec tgproxy tgproxy user add &lt;name&gt;</code>. Then reload this page.</p>
+    </section>
+
+    <footer class="auth-foot">
+      <a href="/docs/">Documentation</a>
+      <button type="button" class="linkbtn" data-fx-toggle>Effects: <span data-fx-label>on</span></button>
+    </footer>
+  </main>
+</div>
+
+<!-- ============================================================ console -->
+<div id="app" hidden>
+  <header class="top">
+    <div class="brand wordmark">tg<span>//</span>proxy</div>
+    <label class="botsel"><span>Bot</span> <select id="bot"></select></label>
+    <div class="live" id="live" role="status"><i aria-hidden="true"></i><span>offline</span></div>
+    <div class="who">
+      <a href="#/account" class="who-name" id="whoName" title="Your account"></a>
+      <button class="btn ghost sm" id="logout" type="button">Sign out</button>
+    </div>
+  </header>
+  <nav class="rail" aria-label="Sections">
+    <a href="#/overview" data-v="overview">Overview</a>
+    <a href="#/chats" data-v="chats">Chats <span class="badge" id="blkbadge" hidden></span></a>
+    <a href="#/log" data-v="log">Log</a>
+    <a href="#/bots" data-v="bots">Bots <span class="badge" id="pendbadge" hidden></span></a>
+    <a href="#/account" data-v="account">Account</a>
+    <div class="rail-foot">
+      <a href="/docs/" target="_blank" rel="noopener">Documentation</a>
+      <button type="button" class="linkbtn" data-fx-toggle>Effects: <span data-fx-label>on</span></button>
+      <span id="ver"></span>
+    </div>
+  </nav>
+  <main id="view" tabindex="-1"></main>
+</div>
+
+<div id="scrim" hidden></div>
+<aside id="drawer" hidden role="dialog" aria-modal="true" aria-labelledby="dtitle"></aside>
+
+<div id="idle" class="modal" role="alertdialog" aria-modal="true" aria-labelledby="idleT" aria-describedby="idleD" hidden>
+  <h2 id="idleT">Your session is about to expire</h2>
+  <p id="idleD">For security, the session closes after a period of inactivity. Time left: <b id="idleS"></b>.</p>
+  <div class="row">
+    <button class="btn" type="button" id="idleStay">Stay signed in</button>
+    <button class="btn ghost" type="button" id="idleOut">Sign out now</button>
+  </div>
+</div>
+
+<div id="toasts" aria-live="polite" aria-atomic="false"></div>
+<noscript><p class="noscript">The console needs JavaScript.</p></noscript>
+</body>
+</html>

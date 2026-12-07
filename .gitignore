@@ -1,0 +1,10 @@
+.env
+*.env
+!.env.example
+data/
+secrets/
+dist/
+*.tar.gz
+.master.key
+/tgproxy
+/tgproxy.exe
